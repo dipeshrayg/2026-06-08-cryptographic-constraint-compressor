@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptographic Constraint Compressor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Cryptographic Constraint Compressor</h1>
+        <p>A novel hybrid constraint-solving and compression algorithm demonstration.</p>
+    </header>
+
+    <main>
+        <section id="algorithm-demo">
+            <h2>Interactive Algorithm Demo</h2>
+            <div id="controls">
+                <label for="constraints-input">Constraints:</label>
+                <input type="text" id="constraints-input" placeholder="Enter constraints" aria-label="Enter constraints" style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 4px;">
+                <small id="constraints-feedback" style="display: none; color: red; font-style: italic;">Invalid constraints format. Please use valid logical expressions (e.g., A OR B, NOT A).</small>
+                <button id="solve-button" style="margin-right: 8px;">Solve</button>
+                <button id="compress-button" style="margin-right: 8px;" disabled>Compress</button>
+                <button id="reset-button">Reset</button>
+            </div>
+            <div id="outputs">
+                <h3>Solution</h3>
+                <pre id="solution-output" style="background-color: #f5f5f5; border: 1px solid #ddd; padding: 8px; border-radius: 4px; white-space: pre-wrap;">(Solution will appear here)</pre>
+
+                <h3>Compression Result</h3>
+                <pre id="compression-output" style="background-color: #f5f5f5; border: 1px solid #ddd; padding: 8px; border-radius: 4px; white-space: pre-wrap;">(Compressed data will appear here)</pre>
+            </div>
+            <div id="visualization">
+                <canvas id="visualization-canvas" width="800" height="600" style="border: 1px solid #ccc; margin-top: 12px;"></canvas>
+            </div>
+        </section>
+
+        <section id="algorithm-explanation">
+            <h2>About the Algorithm</h2>
+            <p>
+                This tool demonstrates a hybrid constraint-solving and compression algorithm based on the DPLL with 
+                Conflict-Driven Clause Learning (CDCL) and entropy optimization techniques. The algorithm is designed
+                for cryptographic applications, showcasing how constraints can be solved and optimized for compression.
+            </p>
+            <p>
+                Key features of the algorithm include:
+            </p>
+            <ul>
+                <li>Combining constraint solving and data compression</li>
+                <li>Using entropy metrics to guide conflict resolution</li>
+                <li>Interactive visualization of the solving and compression process</li>
+            </ul>
+        </section>
+
+        <section id="codespaces">
+            <h2>Try it with GitHub Codespaces</h2>
+            <p>
+                Want to play with the full Python implementation? Launch the project in GitHub Codespaces and run the Python tool.
+            </p>
+            <a class="button" href="https://github.com/codespaces/new?template_repository=your-repo-link-here" style="display: inline-block; background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; margin-top: 8px;">Launch on GitHub Codespaces</a>
+        </section>
+    </main>
+
+    <footer>
+        <p style="text-align: center;">For educational purposes only. Not for use in production or critical cryptographic applications.</p>
+    </footer>
+
+    <script src="algorithm.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const constraintsInput = document.getElementById('constraints-input');
+            const constraintsFeedback = document.getElementById('constraints-feedback');
+            const solveButton = document.getElementById('solve-button');
+            const compressButton = document.getElementById('compress-button');
+            const resetButton = document.getElementById('reset-button');
+            const solutionOutput = document.getElementById('solution-output');
+            const compressionOutput = document.getElementById('compression-output');
+            const visualizationCanvas = document.getElementById('visualization-canvas');
+
+            // Initialize Algorithm instance
+            const algorithm = new Algorithm(visualizationCanvas);
+
+            function validateConstraints(constraints) {
+                const validPattern = /^[A-Za-z]+(\s+(AND|OR|NOT)\s+[A-Za-z]+)*$/;
+                return validPattern.test(constraints);
+            }
+
+            constraintsInput.addEventListener('input', () => {
+                const constraints = constraintsInput.value.trim();
+                if (!constraints || !validateConstraints(constraints)) {
+                    constraintsFeedback.style.display = 'block';
+                    solveButton.disabled = true;
+                } else {
+                    constraintsFeedback.style.display = 'none';
+                    solveButton.disabled = false;
+                }
+            });
+
+            solveButton.addEventListener('click', () => {
+                const constraints = constraintsInput.value.trim();
+                if (!constraints || !validateConstraints(constraints)) {
+                    solutionOutput.textContent = 'Invalid constraints. Please enter valid logical expressions.';
+                    solutionOutput.style.color = 'red';
+                    return;
+                }
+
+                try {
+                    const solution = algorithm.solve(constraints);
+                    solutionOutput.textContent = JSON.stringify(solution, null, 2);
+                    solutionOutput.style.color = 'black';
+                    compressButton.disabled = false;
+                } catch (error) {
+                    solutionOutput.textContent = `Error: ${error.message}`;
+                    solutionOutput.style.color = 'red';
+                }
+
+                renderVisualization();
+            });
+
+            compressButton.addEventListener('click', () => {
+                try {
+                    const compressionResult = algorithm.compress();
+                    compressionOutput.textContent = `Compressed: ${compressionResult.compressed}\nEntropy: ${compressionResult.entropy.toFixed(2)}`;
+                    compressionOutput.style.color = 'black';
+                } catch (error) {
+                    compressionOutput.textContent = `Error: ${error.message}`;
+                    compressionOutput.style.color = 'red';
+                }
+
+                renderVisualization();
+            });
+
+            resetButton.addEventListener('click', () => {
+                constraintsInput.value = '';
+                solutionOutput.textContent = '(Solution will appear here)';
+                solutionOutput.style.color = 'black';
+                compressionOutput.textContent = '(Compressed data will appear here)';
+                compressionOutput.style.color = 'black';
+                compressButton.disabled = true;
+                algorithm.reset();
+                renderVisualization();
+            });
+
+            function renderVisualization() {
+                algorithm.drawVisualization();
+            }
+        });
+    </script>
+</body>
+</html>
